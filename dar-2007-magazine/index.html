@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DAR 2007 Progress Report | Interactive Report</title>
+<style>
+:root{color-scheme:dark;--ink:#ece9e2;--muted:#aaa49b;--line:#ffffff1c;--accent:#e84238;--paper:#fff;--pw:420px;--ph:533px;--shift:0px}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;background:#171815;color:var(--ink);font:14px/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,select{font:inherit}
+button{color:var(--ink);border:1px solid var(--line);background:#ffffff08;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;min-height:42px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover:not(:disabled){background:#ffffff14;border-color:#ffffff42}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ff6c62;outline-offset:3px}
+button:disabled{opacity:.27;cursor:default}
+button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px clamp(16px,3vw,44px);border-bottom:1px solid var(--line);background:#171815}
+.brand{min-width:0;display:flex;gap:13px;align-items:center}
+.brand-mark{height:35px;width:4px;background:var(--accent);border-radius:1px;flex:0 0 auto}
+.brand-text{min-width:0}
+.brand-title{font-family:Georgia,"Times New Roman",serif;font-size:clamp(16px,2vw,21px);font-weight:normal;line-height:1.2;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-caption{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.025em}
+.tools{display:flex;gap:8px;flex-shrink:0}
+.icon-only{width:42px;padding:0}
+.icon-only[aria-pressed="true"],.zoom-on{background:#ffffff1d;border-color:#ffffff4a}
+#stage{flex:1;overflow:auto;min-height:0;position:relative;background:radial-gradient(ellipse at 50% 42%,#3b3c35 0%,#282923 44%,#1b1c18 78%);scrollbar-color:#5d5e56 #22231f;overscroll-behavior:contain;touch-action:none}
+#stage.zoomed{touch-action:pan-x pan-y}
+#canvas{display:grid;place-items:center;position:relative;width:100%;height:100%;min-width:100%;min-height:100%}
+#book{width:calc(var(--pw)*2);height:var(--ph);position:relative;transform:translateX(var(--shift));perspective:2000px;perspective-origin:50% 50%;user-select:none;-webkit-user-select:none;cursor:pointer}
+#book.turning{cursor:grabbing}
+.page{position:absolute;top:0;width:var(--pw);height:var(--ph);overflow:hidden;background:#fff;box-shadow:0 22px 35px #0005,0 6px 13px #0004;isolation:isolate}
+.page.left{left:0;border-radius:2px 0 0 2px;box-shadow:-4px 3px 0 #d0cdc6,-6px 5px 0 #96938d,-8px 7px 0 #d6d2ca,-10px 9px 0 #8e8b85,0 23px 34px #0007}
+.page.right{left:var(--pw);border-radius:0 2px 2px 0;box-shadow:4px 3px 0 #d0cdc6,6px 5px 0 #96938d,8px 7px 0 #d6d2ca,10px 9px 0 #8e8b85,0 23px 34px #0007}
+.page.cover{border-radius:2px;box-shadow:0 22px 46px #0009,0 2px 9px #0007,3px 3px 0 #8e2925,6px 5px 0 #aaa49c}
+.page img{width:100%;height:100%;display:block;pointer-events:none;object-fit:fill}
+.page::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.75}
+.page.left:not(.cover)::after{background:linear-gradient(90deg,transparent 91%,#0000000d 97%,#0000004d 100%)}
+.page.right:not(.cover)::after{background:linear-gradient(90deg,#00000050 0%,#0000000c 3%,transparent 9%)}
+.page.cover::after{opacity:.5;background:linear-gradient(90deg,#0003,transparent 1.5%,transparent 98%,#fff3)}
+.page[hidden]{display:none}
+#curl{position:absolute;pointer-events:none;z-index:6;display:block;image-rendering:auto}
+#curl[hidden],#flat-leaf[hidden]{display:none}
+#flat-leaf{position:absolute;top:0;width:var(--pw);height:var(--ph);transform-style:preserve-3d;pointer-events:none;z-index:6;will-change:transform}
+.flat-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-size:100% 100%;background-repeat:no-repeat;background-color:#fff}
+.flat-face.front{background-image:var(--front-img)}
+.flat-face.back{transform:rotateY(180deg);background-image:var(--back-img)}
+.flat-face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0005,transparent 55%,#0002);opacity:var(--fold-light,0)}
+.page img{image-rendering:auto;-webkit-user-drag:none}
+#cast-shadow{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;background:linear-gradient(90deg,transparent 40%,#08090799 50%,transparent 60%)}
+footer{flex:0 0 auto;display:flex;align-items:center;gap:13px;padding:12px clamp(14px,3vw,44px) max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#171815}
+.nav{display:flex;align-items:center;gap:8px;margin:auto}
+#progress{display:flex;flex-direction:column;align-items:stretch;min-width:130px;width:clamp(140px,22vw,280px);gap:6px}
+#jump{border:0;color:var(--ink);background:#ffffff08;border-radius:6px;height:29px;padding:0 9px;text-align:center;cursor:pointer}
+#jump option{background:#252622;color:#fff}
+#range{width:100%;height:4px;margin:0;accent-color:var(--accent);cursor:pointer}
+.hint{width:180px;color:var(--muted);font-size:12px;line-height:1.35;flex-shrink:0}
+.status{color:var(--muted);font-size:12px;text-align:right;width:180px;flex-shrink:0}
+#notice{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:12px;color:#fff;background:#131410cc;padding:6px 10px;border-radius:7px;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
+#notice.show{opacity:1}
+@media(max-width:750px){.hint,.status{display:none}.nav{width:100%;justify-content:center}#progress{flex:1;max-width:260px}header{padding:10px 12px}.tools{gap:6px}.tools button{font-size:12px;min-height:38px;padding:8px 10px}.tools .icon-only{width:38px;padding:0}.brand-mark{height:31px}.brand{gap:8px}.brand-caption{font-size:10px}footer{padding:10px 12px}.nav .label{display:none}.nav>button{width:44px;padding:0}}
+@media(max-width:420px){.brand-title{font-size:15px}.brand-caption{font-size:10px}.brand-mark{height:30px}.tools .label{display:none}.tools button{width:38px;padding:0}#progress{min-width:100px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="brand-mark" aria-hidden="true"></div><div class="brand-text"><h1 class="brand-title">Al-Darb Al-Ahmar Revitalization Project</h1><div class="brand-caption">2007 Progress Report</div></div></div>
+ <div class="tools">
+  <button id="zoom" aria-label="Zoom in for reading" aria-pressed="false" title="Zoom in for reading"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M7.5 10.5h6M10.5 7.5v6"/></svg><span class="label">Zoom</span></button>
+  <button id="full" class="icon-only" aria-label="Toggle full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
+ </div>
+</header>
+<main id="stage" aria-label="Interactive report reader">
+ <div id="canvas">
+  <div id="book" aria-label="Report. Click a page edge or swipe to turn it.">
+   <div id="left" class="page left" hidden><img alt=""></div>
+   <div id="right" class="page right" hidden><img alt=""></div>
+   <div id="cast-shadow"></div>
+   <canvas id="curl" aria-hidden="true" hidden></canvas>
+   <div id="flat-leaf" aria-hidden="true" hidden><div class="flat-face front"></div><div class="flat-face back"></div></div>
+  </div>
+ </div>
+ <div id="notice" role="status"></div>
+</main>
+<footer>
+ <div class="hint">Click a page or drag its edge to turn.</div>
+ <div class="nav">
+  <button id="first" class="icon-only" title="Front cover" aria-label="Front cover"><svg viewBox="0 0 24 24"><path d="M5 5v14M18 6l-7 6 7 6"/></svg></button>
+  <button id="prev" title="Previous spread" aria-label="Previous spread"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg><span class="label">Previous</span></button>
+  <div id="progress"><select id="jump" aria-label="Go to page spread"></select><input id="range" type="range" min="0" max="30" value="0" step="1" aria-label="Report position"></div>
+  <button id="next" title="Next spread" aria-label="Next spread"><span class="label">Next</span><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+  <button id="last" class="icon-only" title="Back cover" aria-label="Back cover"><svg viewBox="0 0 24 24"><path d="M19 5v14M6 6l7 6-7 6"/></svg></button>
+ </div>
+ <div class="status" id="status" aria-live="polite">Front cover</div>
+</footer>
+<script>
+'use strict';
+const faces=["page-01.jpg","page-02.jpg","page-03.jpg","page-04.jpg","page-05.jpg","page-06.jpg","page-07.jpg","page-08.jpg","page-09.jpg","page-10.jpg","page-11.jpg","page-12.jpg","page-13.jpg","page-14.jpg","page-15.jpg","page-16.jpg","page-17.jpg","page-18.jpg","page-19.jpg","page-20.jpg","page-21.jpg","page-22.jpg","page-23.jpg","page-24.jpg","page-25.jpg","page-26.jpg","page-27.jpg","page-28.jpg","page-29.jpg","page-30.jpg","page-31.jpg","page-32.jpg","page-33.jpg","page-34.jpg","page-35.jpg","page-36.jpg","page-37.jpg","page-38.jpg","page-39.jpg","page-40.jpg","page-41.jpg","page-42.jpg","page-43.jpg","page-44.jpg","page-45.jpg","page-46.jpg","page-47.jpg","page-48.jpg","page-49.jpg","page-50.jpg","page-51.jpg","page-52.jpg","page-53.jpg","page-54.jpg","page-55.jpg","page-56.jpg","page-57.jpg","page-58.jpg","page-59.jpg","page-60.jpg"];
+const $=id=>document.getElementById(id);
+const stage=$('stage'), canvas=$('canvas'), book=$('book'), left=$('left'), right=$('right'), shadow=$('cast-shadow'), jump=$('jump'), range=$('range'), curl=$('curl'), flat=$('flat-leaf');
+const LAST=30,AR=684/868,NX=72,NY=12;
+let index=0,W=0,H=0,zoomed=false,turn=null,drag=null,busy=false,serial=0,animation=0,noticeTimer=0,renderScheduled=false;
+const cache=new Map();
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+function name(i){if(i===0)return 'Front cover';if(i===1)return 'Contents · 1';if(i===29)return 'Page 56';if(i===30)return 'Back cover';return 'Pages '+(2*i-2)+'–'+(2*i-1)}
+function faceName(i){if(i===0)return 'Front cover';if(i===1)return 'Inside front cover';if(i===58)return 'Inside back cover';if(i===59)return 'Back cover';return 'Report page '+(i-1)}
+function pair(k){return [k===0?null:2*k-1,k===LAST?null:2*k]}
+function shift(k){return k===0?-W/2:k===LAST?W/2:0}
+function updateTransform(x){book.style.setProperty('--shift',x+'px')}
+function loadFace(id){
+ if(id===null)return Promise.resolve(null);
+ if(cache.has(id)){const q=cache.get(id);q.used=performance.now();return q.promise}
+ let img=new Image(),q={img,ready:false,used:performance.now(),promise:null};
+ img.alt=faceName(id);img.decoding='async';img.draggable=false;
+ q.promise=new Promise((resolve,reject)=>{
+  img.onload=async()=>{try {if(img.decode)await img.decode()}catch{}q.ready=true;q.used=performance.now();resolve(img)};
+  img.onerror=()=>{cache.delete(id);reject(new Error('Unable to load '+faceName(id)))};
+ });
+ cache.set(id,q);img.src=faces[id];return q.promise;
+}
+function loadPair(k){return Promise.all(pair(k).map(loadFace))}
+function trimCache(){
+ const keep=new Set();for(let k=Math.max(0,index-2);k<=Math.min(LAST,index+3);k++)pair(k).forEach(i=>keep.add(i));
+ if(turn){pair(turn.next).forEach(i=>keep.add(i));pair(index).forEach(i=>keep.add(i))}
+ // Keep a few previously visited pages while bounding decoded-image memory.
+ for(const [id,q] of [...cache.entries()].sort((a,b)=>a[1].used-b[1].used)){if(cache.size<=14)break;if(!keep.has(id)&&q.ready)cache.delete(id)}
+}
+function preloadNearby(){
+ let ids=[];for(let k=Math.max(0,index-1);k<=Math.min(LAST,index+2);k++)ids.push(...pair(k).filter(i=>i!==null));
+ for(const id of ids)loadFace(id).catch(()=>{});
+ trimCache();
+}
+function setPage(el,id){
+ if(id===null){el.hidden=true;el.replaceChildren();return}
+ const q=cache.get(id);
+ if(!q||!q.ready)throw new Error('Page not decoded: '+id);
+ if(el.firstElementChild!==q.img)el.replaceChildren(q.img);
+ q.used=performance.now();el.hidden=false;el.classList.toggle('cover',id===0||id===59);
+}
+function updateControls(){
+ jump.value=range.value=index;
+ $('status').textContent=name(index)+' · '+(index+1)+' / 31';
+ $('prev').disabled=$('first').disabled=index===0||busy;
+ $('next').disabled=$('last').disabled=index===LAST||busy;
+ book.setAttribute('aria-busy',String(busy));
+}
+function setStatic(k){
+ index=clamp(k,0,LAST);const [a,b]=pair(index);setPage(left,a);setPage(right,b);
+ updateTransform(Math.round(shift(index)));updateControls();preloadNearby();
+}
+function toast(t,delay=2300){$('notice').textContent=t;$('notice').classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').classList.remove('show'),delay)}
+function clearLoadingToast(){if($('notice').textContent==='Loading pages…'){clearTimeout(noticeTimer);$('notice').classList.remove('show')}}
+function reportError(e){console.error(e);toast('A page could not load. Please try again.',3500)}
+async function show(k){
+ k=clamp(Number(k),0,LAST);if(turn)finishTurn(false);
+ const token=++serial;busy=true;updateControls();let timer=setTimeout(()=>{if(token===serial&&busy)toast('Loading pages…',3500)},180);
+ try{await loadPair(k);if(token!==serial)return;busy=false;clearLoadingToast();setStatic(k)}
+ catch(e){if(token===serial){busy=false;updateControls();reportError(e)}}finally{clearTimeout(timer)}
+}
+function layout(center=false){
+ if(turn)finishTurn(turn.t>.5);
+ const aw=stage.clientWidth,ah=stage.clientHeight;
+ const margin=aw<650?20:80;
+ const normal=Math.max(90,Math.min((aw-margin)/2,(ah-38)*AR,760));
+ W=Math.round(zoomed?Math.max(normal*1.7,Math.min(760,aw*.82)):normal);H=Math.round(W/AR);
+ book.style.setProperty('--pw',W+'px');book.style.setProperty('--ph',H+'px');book.style.perspective=Math.max(1000,W*3.8)+'px';
+ canvas.style.width=Math.max(aw,2*W+(zoomed?50:0))+'px';canvas.style.height=Math.max(ah,H+(zoomed?48:0))+'px';
+ updateTransform(Math.round(shift(index)));
+ if(center){stage.scrollLeft=(canvas.offsetWidth-aw)/2;stage.scrollTop=(canvas.offsetHeight-ah)/2}
+}
+function initOptions(){for(let k=0;k<=LAST;k++){let o=document.createElement('option');o.value=k;o.textContent=name(k);jump.append(o)}}
+
+/* Continuous curved, two-sided page mesh. Each frame updates one small vertex
+   buffer; artwork stays in two GPU textures rather than dozens of CSS layers. */
+function fillMesh(a,t,d,w,h){
+ const phase=Math.PI*t,flex=Math.sin(phase),step=w/NX;let j=0;
+ for(let row=0;row<=NY;row++){
+  const v=row/NY;
+  let x=0,z=0;
+  for(let col=0;col<=NX;col++){
+   const u=col/NX;
+   const y=(v-.5)*h;
+   const theta=phase+flex*(.98*(u-.40)+.20*(v-.5)*Math.sin(Math.PI*u));
+   const light=1-flex*(.13+.14*Math.sin(theta)+.045*(1-u))+.055*flex*Math.exp(-Math.pow((theta-.52)/.38,2));
+   a[j++]=x;a[j++]=y;a[j++]=z;a[j++]=u;a[j++]=v;a[j++]=light;
+   if(col<NX){const mid=(col+.5)/NX;const angle=phase+flex*(.98*(mid-.40)+.20*(v-.5)*Math.sin(Math.PI*mid));x+=d*Math.cos(angle)*step;z+=Math.sin(angle)*step}
+  }
+ }
+}
+function makeCurlRenderer(){
+ const gl=curl.getContext('webgl',{alpha:true,antialias:true,depth:true,premultipliedAlpha:true,preserveDrawingBuffer:false});
+ if(!gl)return null;
+ const vertex='attribute vec3 a_pos;attribute vec2 a_uv;attribute float a_light;uniform vec2 u_size;uniform float u_cam;varying vec2 v_uv;varying float v_light;void main(){float w=1.0-a_pos.z/u_cam;gl_Position=vec4(a_pos.x*2.0/u_size.x,-a_pos.y*2.0/u_size.y,-a_pos.z/u_cam,w);v_uv=a_uv;v_light=a_light;}';
+ const fragment='precision mediump float;varying vec2 v_uv;varying float v_light;uniform sampler2D u_front;uniform sampler2D u_back;uniform float u_dir;void main(){bool f=(gl_FrontFacing==(u_dir>0.0));float x=((f&&(u_dir>0.0))||(!f&&(u_dir<0.0)))?v_uv.x:1.0-v_uv.x;vec4 c=f?texture2D(u_front,vec2(x,v_uv.y)):texture2D(u_back,vec2(x,v_uv.y));gl_FragColor=vec4(c.rgb*v_light,1.0);}';
+ function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
+ const vs=shader(gl.VERTEX_SHADER,vertex),fs=shader(gl.FRAGMENT_SHADER,fragment),program=gl.createProgram();
+ gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);
+ const mesh=new Float32Array((NX+1)*(NY+1)*6),indices=[];
+ for(let r=0;r<NY;r++)for(let c=0;c<NX;c++){const a=r*(NX+1)+c,b=a+NX+1;indices.push(a,b,a+1,a+1,b,b+1)}
+ const vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,mesh.byteLength,gl.DYNAMIC_DRAW);
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);
+ for(const [n,count,offset] of [['a_pos',3,0],['a_uv',2,12],['a_light',1,20]]){const loc=gl.getAttribLocation(program,n);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,count,gl.FLOAT,false,24,offset)}
+ const uf=gl.getUniformLocation(program,'u_front'),ub=gl.getUniformLocation(program,'u_back'),ud=gl.getUniformLocation(program,'u_dir'),us=gl.getUniformLocation(program,'u_size'),uc=gl.getUniformLocation(program,'u_cam');
+ gl.uniform1i(uf,0);gl.uniform1i(ub,1);
+ const tex=[gl.createTexture(),gl.createTexture()];
+ for(let i=0;i<2;i++){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex[i]);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)}
+ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.disable(gl.CULL_FACE);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);
+ let w=0,h=0,d=1;
+ return {
+  prepare(front,back,dir,W,H){
+   if(gl.isContextLost())throw new Error('WebGL context lost');
+   w=W;h=H;d=dir;
+   const px=Math.ceil(W*.33),py=Math.ceil(H*.25),ww=2*W+2*px,hh=H+2*py,limit=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)||4096,dpr=Math.min(window.devicePixelRatio||1,1.8,Math.sqrt(6500000/(ww*hh)),limit/ww,limit/hh);
+   curl.style.left=-px+'px';curl.style.top=-py+'px';curl.style.width=ww+'px';curl.style.height=hh+'px';curl.width=Math.round(ww*dpr);curl.height=Math.round(hh*dpr);
+   gl.viewport(0,0,curl.width,curl.height);gl.useProgram(program);gl.uniform2f(us,ww,hh);gl.uniform1f(uc,Math.max(1000,W*3.8));gl.uniform1f(ud,dir);
+   for(let i=0;i<2;i++){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex[i]);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i===0?front:back)}
+   curl.hidden=false;
+  },
+  paint(t){fillMesh(mesh,t,d,w,h);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferSubData(gl.ARRAY_BUFFER,0,mesh);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0)},
+  hide(){curl.hidden=true}
+ };
+}
+let gpu=null;try{gpu=makeCurlRenderer()}catch(e){console.warn('Using 3-D page fallback',e)}
+curl.addEventListener('webglcontextlost',e=>{e.preventDefault();gpu=null;if(turn){finishTurn(turn.t>.5)}});
+function flatPrepare(front,back,d){
+ flat.style.left=d===1?W+'px':'0px';flat.style.transformOrigin=d===1?'left center':'right center';
+ flat.style.setProperty('--front-img','url("'+front.src+'")');flat.style.setProperty('--back-img','url("'+back.src+'")');flat.hidden=false;
+}
+function flatPaint(t,d){flat.style.transform='rotateY('+(-d*180*t)+'deg)';flat.style.setProperty('--fold-light',(.3*Math.sin(Math.PI*t)).toFixed(3))}
+function hideTurn(){curl.hidden=true;flat.hidden=true;shadow.style.opacity='0';book.classList.remove('turning')}
+async function startTurn(d){
+ if(turn||busy||index+d<0||index+d>LAST)return false;
+ const next=index+d,[oldL,oldR]=pair(index),[newL,newR]=pair(next);
+ const from=d===1?oldR:oldL,to=d===1?newL:newR;
+ const token=++serial;busy=true;updateControls();
+ let timer=setTimeout(()=>{if(token===serial&&busy)toast('Loading pages…',3500)},180);
+ try{
+  await Promise.all([loadPair(index),loadPair(next)]);
+  if(token!==serial)return false;
+  busy=false;clearLoadingToast();
+  if(reduced){setStatic(next);return false}
+  const front=cache.get(from).img,back=cache.get(to).img;
+  let mode='flat';flat.hidden=true;curl.hidden=true;
+  if(gpu){try{gpu.prepare(front,back,d,W,H);mode='gpu'}catch(e){console.warn('Using 3-D page fallback',e);gpu=null;curl.hidden=true}}
+  if(mode==='flat')flatPrepare(front,back,d);
+  turn={d,next,t:0,mode};book.classList.add('turning');
+  // Draw the current leaf before replacing the exposed under-pages.
+  paint(0);
+  setPage(left,d===1?oldL:newL);setPage(right,d===1?newR:oldR);
+  updateControls();
+  return true;
+ }catch(e){if(token===serial){busy=false;updateControls();reportError(e)}return false}finally{clearTimeout(timer)}
+}
+function paint(t){
+ if(!turn)return;t=clamp(t);turn.t=t;const {d,next,mode}=turn;
+ if(mode==='gpu'&&gpu)gpu.paint(t);else flatPaint(t,d);
+ const phase=Math.sin(Math.PI*t);
+ updateTransform(shift(index)+(shift(next)-shift(index))*t);
+ shadow.style.opacity=String(.54*phase);
+ shadow.style.background=d===1?'linear-gradient(90deg,transparent 24%,#0003 45%,#0009 50%,#0004 56%,transparent 78%)':'linear-gradient(90deg,transparent 22%,#0004 44%,#0009 50%,#0003 55%,transparent 76%)';
+}
+function finishTurn(commit){
+ cancelAnimationFrame(animation);if(!turn)return;
+ const k=commit?turn.next:index;
+ // Keep the leaf at its final position until the decoded static page has
+ // been placed, avoiding the white flash or blurry frame at completion.
+ paint(commit?1:0);turn=null;busy=false;setStatic(k);
+ shadow.style.opacity='0';
+ // The images have already decoded. Remove the animated layer just before
+ // the next paint, leaving only the full-resolution DOM page pair.
+ requestAnimationFrame(()=>{if(!turn)hideTurn()});
+}
+function settle(to,fromDrag=false){
+ if(!turn)return;cancelAnimationFrame(animation);
+ const from=turn.t,dist=Math.abs(to-from),duration=Math.max(190,(fromDrag?680:960)*Math.pow(dist,.60));
+ const start=performance.now();
+ function frame(now){if(!turn)return;const q=clamp((now-start)/duration),e=fromDrag?1-Math.pow(1-q,3):(.5-.5*Math.cos(Math.PI*q));paint(from+(to-from)*e);if(q<1)animation=requestAnimationFrame(frame);else finishTurn(to===1)}
+ animation=requestAnimationFrame(frame);
+}
+async function step(d){if(turn||busy)return;if(await startTurn(d))settle(1)}
+function go(k){k=clamp(Number(k),0,LAST);if(k===index&&!turn&&!busy)return;if(!turn&&!busy&&Math.abs(k-index)===1)step(k-index);else show(k)}
+function toggleZoom(){zoomed=!zoomed;stage.classList.toggle('zoomed',zoomed);$('zoom').setAttribute('aria-pressed',zoomed);$('zoom').setAttribute('aria-label',zoomed?'Fit report to screen':'Zoom in for reading');$('zoom').querySelector('.label').textContent=zoomed?'Fit':'Zoom';layout(true);if(zoomed)toast('Scroll to read the enlarged pages.')}
+book.addEventListener('pointerdown',e=>{
+ if(turn||busy||e.button!==0||zoomed)return;
+ const rect=book.getBoundingClientRect(),local=e.clientX-rect.left,d=local>W?1:-1;
+ if(index+d<0||index+d>LAST)return;
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,d,requested:false,active:false,released:false,progress:0,time:performance.now()};
+ if(book.setPointerCapture)book.setPointerCapture(e.pointerId);e.preventDefault();
+});
+book.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return;const g=drag,dx=(e.clientX-g.x)*-g.d;
+ g.progress=clamp(dx/(W*.94));
+ if(!g.requested&&dx>7&&Math.abs(e.clientY-g.y)<Math.abs(dx)*1.6){
+  g.requested=true;
+  startTurn(g.d).then(ok=>{if(!ok)return;if(g.released)settle(g.commit?1:0,true);else{g.active=true;paint(g.progress)}});
+ }
+ if(g.active&&turn)paint(g.progress);
+});
+function endDrag(e,cancel=false){
+ if(!drag||drag.id!==e.pointerId)return;const g=drag;drag=null;g.released=true;
+ if(g.requested){g.commit=!cancel&&(g.progress>.25||(performance.now()-g.time<420&&g.progress>.10));if(g.active&&turn)settle(g.commit?1:0,true)}
+ else if(!cancel&&Math.abs(e.clientX-g.x)<9&&Math.abs(e.clientY-g.y)<9)step(g.d);
+}
+book.addEventListener('pointerup',e=>endDrag(e));book.addEventListener('pointercancel',e=>endDrag(e,true));
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('first').onclick=()=>go(0);$('last').onclick=()=>go(LAST);jump.onchange=()=>go(jump.value);range.addEventListener('change',()=>go(+range.value));
+$('zoom').onclick=toggleZoom;
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else toast('Use your browser’s full-screen command.')}catch{toast('Full screen is not available in this browser.')}};
+document.addEventListener('fullscreenchange',()=>layout(true));
+document.addEventListener('keydown',e=>{if(['SELECT','INPUT'].includes(document.activeElement.tagName)||(document.activeElement.tagName==='BUTTON'&&e.key===' '))return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();step(1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();step(-1)}else if(e.key==='Home'){e.preventDefault();go(0)}else if(e.key==='End'){e.preventDefault();go(LAST)}else if(e.key==='z'||e.key==='Z')toggleZoom()});
+initOptions();layout(true);show(0);
+window.addEventListener('resize',()=>{if(!renderScheduled){renderScheduled=true;requestAnimationFrame(()=>{renderScheduled=false;layout(true)})}});
+if(!document.documentElement.requestFullscreen)$('full').title='Use browser full-screen mode';
+</script>
+</body>
+</html>
